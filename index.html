@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Территория Нулевого Дня</title>
+  <style>
+    :html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090d10;font-family:Arial,sans-serif}*{box-sizing:border-box}.wrap{position:relative;width:100%;height:100%}canvas{display:block;width:100%;height:100%}
+    #hud{position:absolute;inset:0;pointer-events:none;color:#dce6dc;text-shadow:0 2px 8px #000}#top{position:absolute;top:22px;left:50%;transform:translateX(-50%);text-align:center;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a7b7b0}.zone{font-size:11px;color:#788a82;margin-top:7px}
+    #crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid rgba(220,255,230,.75);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 10px #99ffc8}.prompt{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);padding:10px 16px;border:1px solid rgba(190,220,200,.18);background:rgba(8,12,12,.72);font-size:14px;text-align:center;opacity:0;transition:.2s}.prompt.show{opacity:1}
+    #mission{position:absolute;left:24px;top:24px;width:260px;border-left:2px solid #a9bda7;padding:9px 12px;background:linear-gradient(90deg,rgba(8,13,12,.72),transparent)}#mission h3{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:#88a995}#mission p{margin:0;font-size:14px;line-height:1.35}
+    #signal{position:absolute;right:25px;top:24px;text-align:right;font-size:11px;letter-spacing:.12em;color:#91a096}.bars{display:flex;justify-content:flex-end;gap:3px;margin-top:7px}.bar{width:4px;height:14px;background:#26342e}.bar.on{background:#a0cfad;box-shadow:0 0 8px #7ecb99}
+    #screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 55%,rgba(35,48,43,.84),rgba(5,8,8,.97));z-index:5;transition:.8s}.panel{max-width:580px;padding:28px}.kicker{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:#91a899;margin-bottom:18px}.title{font-family:Georgia,serif;font-size:46px;line-height:.95;margin:0 0 18px;color:#e8eee8}.subtitle{font-size:14px;line-height:1.65;color:#abb7ae;margin:0 auto 28px;max-width:470px}.start{pointer-events:auto;border:1px solid #8ca397;background:rgba(119,150,132,.08);color:#edf4ef;padding:14px 28px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}.start:hover{background:rgba(150,190,165,.18)}
+    #letter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(520px,calc(100% - 40px));padding:28px 32px;color:#252d28;background:#bfc4b4;box-shadow:0 18px 70px #000;opacity:0;pointer-events:none;z-index:4;transition:.35s}#letter.show{opacity:1;pointer-events:auto}#letter h2{font-family:Georgia,serif;margin:0 0 14px;font-size:26px}#letter p{line-height:1.55;font-size:15px}.close{border:0;border-bottom:1px solid #546157;background:none;padding:7px 0;cursor:pointer;color:#252d28}
+    #fade{position:absolute;inset:0;background:#030505;opacity:0;z-index:3;transition:opacity 1.2s}.vignette{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.85);z-index:2}.grain{position:absolute;inset:-50%;z-index:2;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url('%23n)' opacity='.7'/%3E%3C/svg%3E")}
+    #touch{display:none;position:absolute;inset:0;z-index:6;pointer-events:none}#stick{position:absolute;left:24px;bottom:28px;width:112px;height:112px;border:1px solid rgba(220,240,225,.18);border-radius:50%;pointer-events:auto;background:rgba(0,0,0,.12)}#knob{position:absolute;width:48px;height:48px;border-radius:50%;left:32px;top:32px;background:rgba(210,230,215,.15);border:1px solid rgba(230,245,235,.25)}#actionBtn{position:absolute;right:24px;bottom:32px;width:82px;height:82px;border-radius:50%;border:1px solid rgba(220,240,225,.24);background:rgba(0,0,0,.18);color:#dce8df;font-size:12px;pointer-events:auto}.lookzone{position:absolute;right:0;top:0;width:55%;height:72%;pointer-events:auto}
+    @media(max-width:700px){#mission{left:14px;top:12px;width:210px}#mission p{font-size:12px}#top{top:12px}#signal{display:none}.title{font-size:38px}.subtitle{font-size:13px}.touch #touch{display:block}}
+  </style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div id="hud">
+    <div id="mission"><h3>Запись № 7</h3><p id="task">Найти вход в старую станцию</p></div>
+    <div id="top">Сектор — Припять-16<div class="zone" id="zone">Окраина леса</div></div>
+    <div id="signal">СИГНАЛ<div class="bars" id="bars"></div></div>
+    <div id="crosshair"></div><div class="prompt" id="prompt">[E] Исследовать</div>
+  </div>
+  <div class="vignette"></div><div class="grain"></div><div id="fade"></div>
+  <div id="letter"><h2 id="letterTitle">ЗАПИСЬ</h2><p id="letterText"></p><button class="close" id="closeLetter">ЗАКРЫТЬ</button></div>
+  <div id="screen"><div class="panel"><div class="kicker">Архивная экспедиция 04:17</div><h1 class="title">Территория<br>Нулевого Дня</h1><p class="subtitle">Через двенадцать лет после Чёрного Сигнала Олег Морозов возвращается туда, откуда не было обратной дороги.</p><button class="start" id="start">Начать запись</button></div></div>
+  <div id="touch"><div id="stick"><div id="knob"></div></div><div class="lookzone" id="lookzone"></div><button id="actionBtn">ДЕЙСТВИЕ</button></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const wrap=document.getElementById('wrap'), renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;wrap.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090d0d);scene.fog=new THREE.FogExp2(0x090d0d,.026);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);camera.position.set(0,1.7,18);
+const clock=new THREE.Clock();let started=false,paused=true,stage=0,letterOpen=false,interact=null;
+scene.add(new THREE.HemisphereLight(0xaabdb1,0x171711,1.1));const moon=new THREE.DirectionalLight(0xb4c6cf,.8);moon.position.set(-18,25,10);moon.castShadow=true;scene.add(moon);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});
+// ground
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x1d241f));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// road
+const road=new THREE.Mesh(new THREE.PlaneGeometry(8,130),mat(0x252825));road.rotation.x=-Math.PI/2;road.position.z=-35;road.receiveShadow=true;scene.add(road);
+for(let i=0;i<20;i++){const line=new THREE.Mesh(new THREE.PlaneGeometry(.08,2),mat(0x6c705f));line.rotation.x=-Math.PI/2;line.position.set(0,0.012,-2-i*6);scene.add(line)}
+function box(x,y,z,sx,sy,sz,c,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(c));m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;scene.add(m);return m}
+// abandoned village / station approach
+for(let i=0;i<26;i++){const z=-70+i*5.1,x=(i%2?1:-1)*(10+Math.random()*13);const h=1.5+Math.random()*3;box(x,h/2,z,2+Math.random()*2,h,2+Math.random()*2,i%3?0x242826:0x30332e)}
+// central checkpoint and station
+box(-10,3,-48,5,6,5,0x343936);box(10,3,-48,5,6,5,0x303532);box(0,5,-55,24,.45,7,0x3d403a);box(-11,2.5,-55,1,5,7,0x343936);box(11,2.5,-55,1,5,7,0x343936);
+for(let i=-8;i<=8;i+=4)box(i,2.2,-51.2,2.3,3.8,.15,0x111817);
+// fence
+for(let z=-44;z>-72;z-=4){box(-13,.9,z,.12,1.8,3.8,0x3a403b);box(13,.9,z,.12,1.8,3.8,0x3a403b)}
+// trees
+for(let i=0;i<75;i++){let x=(Math.random()-.5)*110,z=(Math.random()-.5)*150;if(Math.abs(x)<12&&z>-76&&z<24)continue;const h=3+Math.random()*7;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.25,h),mat(0x30291f));trunk.position.set(x,h/2,z);trunk.castShadow=true;scene.add(trunk);const cone=new THREE.Mesh(new THREE.ConeGeometry(1.4+h*.12,h*.72,6),mat(i%2?0x19251e:0x203023));cone.position.set(x,h*.72,z);cone.castShadow=true;scene.add(cone)}
+// street lights
+function lamp(x,z){box(x,2.5,z,.12,5,.12,0x282e2c);const l=new THREE.PointLight(0x9fb09d,1.2,9);l.position.set(x,4.6,z);scene.add(l);box(x,4.8,z,.7,.12,.7,0x7e867d)}lamp(-6,-25);lamp(6,-40);
+// objective objects
+const radio=box(0,1,-64,1.1,.7,.8,0x191d1b);radio.userData.code='radio';const boxObj=box(-8,1,-50,1.6,.8,1.2,0x3a3325);boxObj.userData.code='box';
+const beacon=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),new THREE.MeshBasicMaterial({color:0x82cfa2}));beacon.position.set(0,2,-64);scene.add(beacon);
+// particles
+const ptsGeo=new THREE.BufferGeometry(),pos=[];for(let i=0;i<260;i++)pos.push((Math.random()-.5)*100,Math.random()*12,(Math.random()-.5)*130);ptsGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const dust=new THREE.Points(ptsGeo,new THREE.PointsMaterial({color:0x9bad9e,size:.035,transparent:true,opacity:.45}));scene.add(dust);
+// objective markers list
+const objectives=[{p:radio,t:'Аварийный репитер',task:'Найти аварийный репитер',text:'Репитер молчит двенадцать лет. Но в наушниках проступает голос майора Соколова: «Не вставай у ворот. Тебя здесь ждут не люди». Звонок оборван. На экране засветился код: ПЛОЩАДКА-3.'},{p:boxObj,t:'Кейс № 12',task:'Открыть служебный кейс',text:'Внутри — тетрадь с датой прошлого года. Все записи принадлежат тебе. Последняя строка: «Станция не проводит в прошлое. Она проводит в тот момент, где ты мог остаться живым». На обратной стороне нарисован знак входа.'},{p:new THREE.Object3D(),t:'Чёрный сигнал',task:'Войти в станцию и найти источник',text:''}];objectives[2].p.position.set(0,1,-58);
+scene.add(objectives[2].p);
+const bars=document.getElementById('bars');for(let i=0;i<5;i++){const b=document.createElement('i');b.className='bar'+(i<3?' on':'');bars.appendChild(b)}
+function setTask(s){document.getElementById('task').textContent=s} 
+function showLetter(title,text){letterOpen=true;paused=true;document.exitPointerLock?.();document.getElementById('letterTitle').textContent=title;document.getElementById('letterText').textContent=text;document.getElementById('letter').classList.add('show')}
+document.getElementById('closeLetter').onclick=()=>{document.getElementById('letter').classList.remove('show');letterOpen=false;if(started&&!isTouch)renderer.domElement.requestPointerLock();else paused=false};
+let yaw=0,pitch=0,keys={};const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)wrap.classList.add('touch');
+document.getElementById('start').onclick=()=>{document.getElementById('screen').style.opacity=0;setTimeout(()=>document.getElementById('screen').style.display='none',800);started=true;paused=false;if(!isTouch)renderer.domElement.requestPointerLock()};
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&!paused){yaw-=e.movementX*.0022;pitch-=e.movementY*.0020;pitch=Math.max(-1.2,Math.min(1.2,pitch))}});document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')tryInteract()});document.addEventListener('keyup',e=>keys[e.code]=false);
+// touch controls
+let stick={x:0,y:0},lookTouch=null;const stickEl=document.getElementById('stick'),knob=document.getElementById('knob');stickEl.addEventListener('pointerdown',e=>{stickEl.setPointerCapture(e.pointerId);stickMove(e)});stickEl.addEventListener('pointermove',e=>{if(stickEl.hasPointerCapture(e.pointerId))stickMove(e)});stickEl.addEventListener('pointerup',()=>{stick.x=stick.y=0;knob.style.transform='translate(0,0)'});function stickMove(e){const r=stickEl.getBoundingRect?.()||stickEl.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);const d=Math.hypot(x,y)||1,xn=x/Math.max(42,d),yn=y/Math.max(42,d);stick.x=xn;stick.y=yn;knob.style.transform=`translate(${xn*27}px,${yn*27}px)`}
+const lookzone=document.getElementById('lookzone');lookzone.addEventListener('pointerdown',e=>{lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};lookzone.setPointerCapture(e.pointerId)});lookzone.addEventListener('pointermove',e=>{if(lookTouch&&e.pointerId===lookTouch.id){yaw-= (e.clientX-lookTouch.x)*.004;pitch-= (e.clientY-lookTouch.y)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch));lookTouch.x=e.clientX;lookTouch.y=e.clientY}});lookzone.addEventListener('pointerup',()=>lookTouch=null);document.getElementById('actionBtn').onclick=tryInteract;
+function tryInteract(){if(!started||paused||letterOpen)return;if(!interact)return;if(stage===0&&interact===radio){stage=1;setTask('Открыть служебный кейс у КПП');showLetter(objectives[0].t,objectives[0].text);interact=null}else if(stage===1&&interact===boxObj){stage=2;setTask('Войти в станцию и найти источник');document.getElementById('zone').textContent='Нейтральная зона';showLetter(objectives[1].t,objectives[1].text);interact=null}else if(stage===2&&camera.position.distanceTo(new THREE.Vector3(0,1.7,-58))<7){finish()}}
+function finish(){paused=true;stage=3;document.getElementById('fade').style.opacity=1;setTimeout(()=>{document.getElementById('fade').style.opacity=0;showFinal()},1300)}
+function showFinal(){paused=true;const screen=document.getElementById('screen');screen.style.display='flex';screen.style.opacity=1;screen.innerHTML='<div class="panel"><div class="kicker">КОНЕЦ ПЕРВОЙ РАСПОРЯДКИ</div><h1 class="title">Ты уже был здесь</h1><p class="subtitle">Источник молчит. Запись начинается заново.<br><br>Но теперь у Олега есть выбор: выйти из станции — или остаться в моменте, который ждал его двенадцать лет.</p><button class="start" onclick="location.reload()">Начать заново</button></div>'}
+function updateInteract(){if(!started||paused)return;let found=null,best=999;const objects=[radio,boxObj,objectives[2].p];for(const o of objects){if(o===radio&&stage!==0)continue;if(o===boxObj&&stage!==1)continue;if(o===objectives[2].p&&stage!==2)continue;const d=camera.position.distanceTo(o.position);if(d<5&&d<best){best=d;found=o}}interact=found;const prompt=document.getElementById('prompt');if(found){prompt.classList.add('show');prompt.textContent=found===radio?'[E] ЗАПУСК РЕПИТЕРА':found===boxObj?'[E] ОТКРЫТЬ КЕЙС':'[E] ПЕРЕЙТИ К ИСТОЧНИКУ'}else prompt.classList.remove('show')}
+const walls=[{x:-14,y:-9,z:-72,z2:-42},{x:14,y:9,z:-72,z2:-42}];
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(started&&!paused){let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-stick.y,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x;const speed=(keys.ShiftLeft?5.8:3.6)*dt;const sin=Math.sin(yaw),cos=Math.cos(yaw);let nx=camera.position.x+(side*cos-forward*sin)*speed,nz=camera.position.z+(-side*sin-forward*cos)*speed;nx=Math.max(-22,Math.min(22,nx));nz=Math.max(-70,Math.min(20,nz));camera.position.x=nx;camera.position.z=nz;camera.rotation.set(pitch,yaw,0,'YXZ');updateInteract()}beacon.material.opacity=0.7+Math.sin(performance.now*.004)*.25;beacon.scale.setScalar(1+Math.sin(performance.now*.003)*.25);dust.rotation.y+=dt*.004;renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
